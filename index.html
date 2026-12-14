@@ -3,569 +3,351 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PDFKill: PDF dan takeoff gambar kerja</title>
-<meta name="description" content="PDFKill adalah pembaca dan penyunting PDF untuk Windows dengan mode Baca, Edit, dan Engineering untuk takeoff gambar kerja. Offline, ringan, gratis.">
-<meta name="theme-color" content="#1e1e1e" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<title>PDFKill: takeoff, progres, dan markup di PDF gambar kerja</title>
+<meta name="description" content="Aplikasi Windows gratis untuk menghitung volume, memantau progres, dan memberi markup langsung di PDF gambar kerja. Offline, tanpa akun.">
+<meta property="og:title" content="PDFKill: takeoff, progres, dan markup di PDF gambar kerja">
+<meta property="og:description" content="Hitung volume langsung dari PDF gambar kerja, ekspor ke Excel. Gratis, offline, tanpa akun.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://roob360.github.io/pdfkill-releases/img2/takeoff.webp">
+<meta name="theme-color" content="#ECEFF4">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" as="image" href="img/engineering-light.webp" media="(prefers-color-scheme: light)">
-<link rel="preload" as="image" href="img/engineering-dark.webp" media="(prefers-color-scheme: dark)">
-<meta property="og:title" content="PDFKill">
-<meta property="og:description" content="Baca, edit, dan ukur gambar kerja di PDF. Semua di komputer Anda, tanpa unggah.">
-<meta property="og:image" content="img/engineering-light.webp">
+<link rel="preload" href="fonts/archivo-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* Token: sistem desain macOS (tokens.json). Terang = tema pertama. */
+@font-face { font-family: "Archivo"; src: url("fonts/archivo-latin-wght.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
 :root {
-  --window-background: #ffffff; --label-primary: #000000d9; --label-secondary: #00000080; --label-tertiary: #00000040;
-  --label-vibrant: #363636; --fill-primary: #0000001a; --fill-secondary: #00000014; --fill-tertiary: #0000000d;
-  --accent-blue: #0088ff; --accent-green: #34c759; --accent-orange: #ff8d28; --accent-red: #ff383c; --accent-teal: #00c3d0;
-  --on-prominent: #ffffff; --bordered-fill: #00000014; --tinted-fill: #0088ff29;
-  --material-regular: #ecececa1; --material-thin: #ececec80; --sidebar: #fafafacc;
-  --sep: #00000012; --titlebar-border: #3c3c431f;
-  --tl-close: #fa9891; --tl-min: #ffda66; --tl-max: #ade392;
-  --shadow-window: 0px 0px 1px 0px #000000cc, 0px 36px 100px 0px #00000066;
-  --shadow-glass: 1.25px 0 0 -.75px #dbdbdb, -1.25px 0 0 -.75px #dbdbdb, 0 0 .3px .3px #dbdbdb, 0 2px .25px -1.2px #fff, 0 4px 8px -4px #27272766, 0 18px 46px 0 #00000040;
-  --ink: #1b1e4b;
-  --radius-12: 12px; --radius-16: 16px; --radius-20: 20px; --capsule: 999px;
-  --d-fast: 150ms; --d-base: 250ms; --d-slow: 400ms;
-  --e-std: cubic-bezier(.4, 0, .2, 1); --e-out: cubic-bezier(0, 0, .2, 1); --e-in: cubic-bezier(.4, 0, 1, 1);
-  --font: "SF Pro", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
-  --gut: 20px;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --window-background: #1e1e1e; --label-primary: #ffffff; --label-secondary: #ffffff8c; --label-tertiary: #ffffff40;
-    --label-vibrant: #fffffff5; --fill-primary: #ffffff1a; --fill-secondary: #ffffff14; --fill-tertiary: #ffffff0d;
-    --accent-blue: #0091ff; --accent-green: #30d158; --accent-orange: #ff9230; --accent-red: #ff4245; --accent-teal: #00d2e0;
-    --bordered-fill: #ffffff12; --tinted-fill: #0091ff3d; --material-regular: #2c2c2c9c; --material-thin: #2929297d; --sidebar: #0c0c0cd9;
-    --sep: #ffffff14;
-    --shadow-glass: -1.25px 0 0 -.75px #a6a6a6, 1.25px 0 0 -.75px #a6a6a6, 0 2px .2px -1.2px #ffffff33, 0 0 .3px .3px #a6a6a6cc, 0 18px 48px 0 #00000073;
-    --ink: #aab0ff;
-  }
-}
-:root[data-theme="dark"] {
-  --window-background: #1e1e1e; --label-primary: #ffffff; --label-secondary: #ffffff8c; --label-tertiary: #ffffff40;
-  --label-vibrant: #fffffff5; --fill-primary: #ffffff1a; --fill-secondary: #ffffff14; --fill-tertiary: #ffffff0d;
-  --accent-blue: #0091ff; --accent-green: #30d158; --accent-orange: #ff9230; --accent-red: #ff4245; --accent-teal: #00d2e0;
-  --bordered-fill: #ffffff12; --tinted-fill: #0091ff3d; --material-regular: #2c2c2c9c; --material-thin: #2929297d; --sidebar: #0c0c0cd9;
-  --sep: #ffffff14;
-  --shadow-glass: -1.25px 0 0 -.75px #a6a6a6, 1.25px 0 0 -.75px #a6a6a6, 0 2px .2px -1.2px #ffffff33, 0 0 .3px .3px #a6a6a6cc, 0 18px 48px 0 #00000073;
-  --ink: #aab0ff;
+  --canvas: #ECEFF4; --surface: #fff; --surface-2: #F6F7FA; --line: #DDE1E9;
+  --text: #1B1A17; --muted: #5E5B54; --ink: #101A33; --accent: #2563EB; --accent-soft: #E7EEFD;
+  --warn-bg: #FDF0E3; --warn-text: #8A4B0F;
+  --r-card: 14px; --r-ctl: 8px;
+  --font: "Archivo", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --wrap: 1180px;
+  --slope: 0.375; /* kemiringan sudut miring pada logo */
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 76px; }
-body { margin: 0; background: var(--window-background); color: var(--label-vibrant); font: 500 16px/1.6 var(--font); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
-img, svg { display: block; max-width: 100%; }
+html, body { overflow-x: clip; }
+body { margin: 0; background: var(--canvas); color: var(--text); font: 400 17px/1.6 var(--font); -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; }
-:focus-visible { outline: 3px solid var(--accent-blue); outline-offset: 3px; border-radius: 8px; }
-.wrap { max-width: 1160px; margin: 0 auto; padding: 0 var(--gut); }
-.skip { position: absolute; left: -999px; top: 8px; z-index: 50; background: var(--accent-blue); color: var(--on-prominent); padding: 8px 14px; border-radius: var(--capsule); }
+.wrap { width: min(var(--wrap), 100% - 40px); margin-inline: auto; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: #fff; padding: 8px 14px; border-radius: var(--r-ctl); z-index: 99; }
 .skip:focus { left: 8px; }
-.glass { background: var(--material-regular); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8); }
-.only-d { display: none; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .only-l { display: none; } :root:not([data-theme="light"]) .only-d { display: block; } }
-:root[data-theme="dark"] .only-l { display: none; } :root[data-theme="dark"] .only-d { display: block; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
-/* nav: toolbar kaca kapsul */
-.nav { position: sticky; top: 12px; z-index: 30; padding: 0 var(--gut); }
-.nav .bar { max-width: 1160px; margin: 0 auto; height: 52px; border-radius: var(--capsule); box-shadow: var(--shadow-glass); display: flex; align-items: center; gap: 6px; padding: 0 8px 0 10px; }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; color: var(--label-primary); padding-right: 6px; }
-.brand img { width: 30px; height: 30px; border-radius: 8px; }
-.nav nav { margin-left: auto; display: flex; align-items: center; gap: 2px; }
-.nav nav a:not(.cta-s) { text-decoration: none; font-size: 14px; font-weight: 500; padding: 0 14px; height: 36px; display: inline-flex; align-items: center; border-radius: var(--capsule); color: var(--label-vibrant); transition: background var(--d-fast) var(--e-std); }
-.nav nav a:not(.cta-s):hover { background: var(--fill-secondary); }
-.cta-s { height: 36px; padding: 0 18px; border-radius: var(--capsule); background: var(--accent-blue); color: var(--on-prominent); font-weight: 600; font-size: 14px; text-decoration: none; display: inline-flex; align-items: center; margin-left: 4px; transition: filter var(--d-fast) var(--e-std), transform var(--d-fast) var(--e-std); }
-.cta-s:hover { filter: brightness(1.08); }
-.cta-s:active, .btn:active { transform: scale(.97); }
-.theme { width: 36px; height: 36px; border-radius: 50%; border: 0; background: transparent; color: var(--label-vibrant); cursor: pointer; display: grid; place-items: center; transition: background var(--d-fast); }
-.theme:hover { background: var(--fill-secondary); }
-.theme svg { width: 18px; height: 18px; }
-@media (max-width: 760px) { .nav nav a.hide-m { display: none; } }
-
-/* tombol */
-.btn { height: 44px; padding: 0 26px; border-radius: var(--capsule); font: 600 15px/1 var(--font); display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; cursor: pointer; border: 0; transition: filter var(--d-fast) var(--e-std), transform var(--d-fast) var(--e-std), background var(--d-fast); }
-.btn svg { width: 18px; height: 18px; }
-.btn.def { background: var(--accent-blue); color: var(--on-prominent); box-shadow: 0 10px 28px -12px var(--accent-blue); }
-.btn.def:hover { filter: brightness(1.08); }
-.btn.bor { background: var(--bordered-fill); color: var(--label-vibrant); }
-.btn.bor:hover { background: var(--fill-primary); }
+/* bar atas */
+.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--canvas) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 28px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; text-decoration: none; letter-spacing: -.01em; }
+.brand img { width: 30px; height: 30px; }
+.top nav { display: flex; gap: 22px; margin-left: auto; font-size: .92rem; font-weight: 500; }
+.top nav a { text-decoration: none; color: var(--muted); }
+.top nav a:hover { color: var(--text); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 0 20px; border-radius: var(--r-ctl); font: 600 .95rem/1 var(--font); text-decoration: none; border: 1.5px solid transparent; cursor: pointer; transition: background .15s, border-color .15s; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #1d4fc4; }
+.btn-ghost { background: transparent; border-color: #c9c6be; color: var(--text); }
+.btn-ghost:hover { border-color: var(--text); }
+.btn[aria-disabled="true"] { background: var(--surface); color: var(--text); border-color: var(--line); cursor: default; }
+.btn[aria-disabled="true"] .soon { background: var(--accent-soft); color: #1d4fc4; }
+.soon { font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 4px 8px; border-radius: 6px; }
+.top .btn { min-height: 38px; padding: 0 16px; font-size: .88rem; }
 
 /* hero */
-.hero { padding: 64px 0 0; text-align: center; position: relative; }
-.hero::before { content: ""; position: absolute; inset: -120px 0 auto; height: 620px; background: radial-gradient(700px 320px at 50% 0, color-mix(in srgb, var(--accent-blue) 16%, transparent), transparent 70%); pointer-events: none; }
-.pill { display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px; border-radius: var(--capsule); background: var(--tinted-fill); color: var(--accent-blue); font-size: 13px; font-weight: 600; }
-.pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-green); animation: pulse 2s infinite; }
-h1 { font-size: clamp(2.3rem, 6vw, 4.2rem); line-height: 1.06; letter-spacing: -.035em; margin: 20px auto 18px; max-width: 20ch; text-wrap: balance; font-weight: 800; color: var(--label-primary); }
-h1 span { background: linear-gradient(90deg, var(--accent-blue), var(--accent-teal)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.lead { font-size: clamp(1.05rem, 2.3vw, 1.3rem); max-width: 60ch; margin: 0 auto 28px; color: var(--label-vibrant); opacity: .85; }
-.ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-.meta { margin: 14px 0 0; font-size: 14px; color: var(--label-secondary); min-height: 22px; }
+.hero { padding: clamp(48px, 8vw, 96px) 0 0; }
+.kicker { font-size: .82rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 18px; }
+h1 { font-weight: 800; font-size: clamp(2.5rem, 6.4vw, 5.1rem); line-height: .98; letter-spacing: -.035em; margin: 0; max-width: 15ch; color: var(--ink); }
+.lede { font-size: clamp(1.1rem, 1.6vw, 1.3rem); line-height: 1.55; max-width: 38em; margin: 26px 0 0; color: #34322d; }
+.cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 34px; }
+.fine { font-size: .88rem; color: var(--muted); margin: 14px 0 0; }
+.stage { margin-top: clamp(40px, 6vw, 72px); position: relative; }
+.stage::before { content: ""; position: absolute; inset: 22% calc(50% - 50vw) 0 calc(50% - 50vw); background: var(--ink); clip-path: polygon(0 0, 100% 14vw, 100% 100%, 0 100%); }
+.shot { position: relative; border-radius: var(--r-card); overflow: hidden; background: var(--surface); box-shadow: 0 0 0 1px rgba(16,26,51,.10), 0 24px 48px -24px rgba(0,0,0,.35); }
+.shot img { width: 100%; }
+.cap { position: relative; font-size: .84rem; color: #c9d0e2; margin: 14px 0 0; padding-bottom: 8px; }
+.stage .cap { max-width: 60ch; margin-top: 18px; }
 
-.stage { margin-top: 48px; perspective: 1600px; }
-.win { border-radius: var(--radius-16); overflow: hidden; background: var(--window-background); box-shadow: var(--shadow-window); position: relative; transform-origin: 50% 0; will-change: transform; border: 1px solid var(--sep); }
-.win .tb { height: 33px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-bottom: 1px solid var(--titlebar-border); background: var(--sidebar); }
-.win .tb i { width: 12px; height: 12px; border-radius: 50%; }
-.win .tb i:nth-child(1) { background: var(--tl-close); } .win .tb i:nth-child(2) { background: var(--tl-min); } .win .tb i:nth-child(3) { background: var(--tl-max); }
-.win .tb b { margin: 0 auto; transform: translateX(-24px); font-size: 12.5px; font-weight: 600; color: var(--label-secondary); }
-.shot { position: relative; }
-.win img { width: 100%; height: auto; }
-/* pin motion di atas screenshot asli */
-.pin { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 8px; opacity: 0; }
-.pin .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px #fff; position: relative; flex: none; }
-.pin .dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--c); animation: ring 2s var(--e-out) infinite; }
-.pin .tag { position: absolute; left: 22px; top: 50%; transform: translateY(-50%); white-space: nowrap; height: 30px; padding: 0 12px; border-radius: var(--capsule); display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 650; color: var(--label-primary); box-shadow: var(--shadow-glass); }
-.pin .tag b { color: var(--c); font-variant-numeric: tabular-nums; }
-.js .shot.in .pin { animation: pinIn var(--d-slow) var(--e-out) forwards; animation-delay: var(--dl); }
-.shot:not(.js-wait) .pin { }
-@keyframes pinIn { from { opacity: 0; transform: translate(-50%, -30%) scale(.8); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
-@keyframes ring { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(2.2); opacity: 0; } }
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-@media (max-width: 700px) { .pin .tag { display: none; } .win .tb b { display: none; } .pin .dot { width: 9px; height: 9px; box-shadow: 0 0 0 2px #fff; } .pin .dot::after { inset: -3px; border-width: 1.5px; } }
+/* bagian isi */
+section { position: relative; }
+.band { padding: clamp(72px, 9vw, 120px) 0; }
+.band.dark { background: var(--ink); color: #eef1f8; clip-path: polygon(0 calc(var(--slope) * 5vw), 100% 0, 100% 100%, 0 100%); padding-top: calc(clamp(72px, 9vw, 120px) + 4vw); margin-top: -1px; }
+.grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
+.grid.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.grid.flip .copy { order: 2; }
+.copy { position: sticky; top: 96px; }
+.no-unused { font-weight: 800; font-size: .85rem; letter-spacing: .08em; color: var(--accent); margin: 0 0 14px; font-variant-numeric: tabular-nums; }
+h2 { font-weight: 800; font-size: clamp(1.8rem, 3.4vw, 2.7rem); line-height: 1.05; letter-spacing: -.025em; margin: 0 0 20px; color: var(--ink); }
+.dark h2 { color: #fff; }
+.copy p { margin: 0 0 16px; color: #34322d; }
+.dark .copy p { color: #c9d0e2; }
+.steps { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 22px; }
+.steps li { display: grid; grid-template-columns: 34px 1fr; gap: 14px; }
+.steps b { display: block; font-weight: 700; margin-bottom: 2px; color: var(--ink); }
+.steps span.n { width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: .85rem; font-weight: 700; }
+.dark .steps b { color: #fff; }
+.dark .steps span.n { background: var(--accent); }
+.steps p { margin: 0; font-size: .98rem; }
+code, kbd { font: 600 .88em ui-monospace, "Cascadia Mono", Consolas, monospace; background: var(--accent-soft); color: #1d3f9c; padding: 1px 6px; border-radius: 5px; }
+.dark code { background: rgba(143,176,255,.16); color: #bcd0ff; }
+.rab { display: grid; grid-template-columns: minmax(0,460px) 1fr; gap: 28px; align-items: center; margin-top: 36px; }
+.rab p { margin: 0; color: #c9d0e2; font-size: .98rem; }
+.rab .shot { box-shadow: 0 0 0 1px rgba(255,255,255,.14); }
+.float { margin-top: 22px; max-width: 460px; }
+.float .shot { box-shadow: 0 0 0 1px rgba(16,26,51,.12), 0 18px 40px -16px rgba(0,0,0,.28); }
 
-/* section */
-section { padding: 88px 0; }
-.head { max-width: 62ch; margin: 0 auto 44px; text-align: center; }
-.kick { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-blue); margin-bottom: 10px; }
-.head h2 { text-wrap: balance; font-size: clamp(1.8rem, 4.4vw, 2.9rem); line-height: 1.12; letter-spacing: -.025em; margin: 0 0 14px; color: var(--label-primary); font-weight: 800; }
-.head p { margin: 0; font-size: 1.1rem; opacity: .85; }
-.band { background: var(--fill-tertiary); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 36px); margin-top: 44px; }
+.card { background: var(--surface); border-radius: var(--r-card); padding: clamp(22px, 3vw, 32px); box-shadow: 0 0 0 1px var(--line); display: flex; flex-direction: column; gap: 18px; }
+.card h3 { margin: 0; font-size: 1.25rem; letter-spacing: -.015em; color: var(--ink); }
+.card p { margin: 0; color: #34322d; font-size: .98rem; }
+.card .shot { box-shadow: 0 0 0 1px var(--line); align-self: flex-start; max-width: 100%; }
+.card.in-dark { background: rgba(255,255,255,.06); box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
 
-/* segmented control */
-.seg { display: inline-flex; padding: 4px; border-radius: var(--capsule); background: var(--fill-secondary); gap: 2px; margin: 0 auto 28px; }
-.seg button { height: 36px; padding: 0 22px; border-radius: var(--capsule); border: 0; background: transparent; color: var(--label-vibrant); font: 600 14px/1 var(--font); cursor: pointer; transition: background var(--d-base) var(--e-std), color var(--d-base), box-shadow var(--d-base); }
-.seg button[aria-selected="true"] { background: var(--window-background); color: var(--label-primary); box-shadow: 0 1px 4px #00000033; }
-.modes { display: grid; gap: 28px; align-items: center; }
-@media (min-width: 960px) { .modes { grid-template-columns: .8fr 1.5fr; } }
-.mode-copy h3 { font-size: 1.7rem; letter-spacing: -.02em; margin: 0 0 10px; color: var(--label-primary); }
-.mode-copy p { margin: 0 0 16px; opacity: .88; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { height: 28px; padding: 0 12px; border-radius: var(--capsule); background: var(--tinted-fill); color: var(--accent-blue); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; }
-kbd { font: 600 12px var(--font); background: var(--fill-secondary); border-radius: 6px; padding: 2px 8px; }
-.mode-shots { position: relative; }
-.mode-shots .win { box-shadow: var(--shadow-window); }
-.mode-shots .layer { transition: opacity var(--d-slow) var(--e-std), transform var(--d-slow) var(--e-std); }
-.mode-shots .layer:not(.on) { opacity: 0; transform: scale(.985); position: absolute; inset: 0; pointer-events: none; }
-.mode-shots .layer.win:not(.on) { position: absolute; }
-.mode-copy .txt { display: none; } .mode-copy .txt.on { display: block; animation: fadeUp var(--d-slow) var(--e-out); }
-@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+/* privasi */
+.priv { max-width: 760px; }
+.priv h2 { margin-bottom: 18px; }
+.priv p { color: #c9d0e2; font-size: 1.08rem; margin: 0 0 14px; }
+.priv a { color: #fff; text-underline-offset: 4px; }
 
-/* cara kerja: motion graphic */
-.how { display: grid; gap: 32px; align-items: center; }
-@media (min-width: 960px) { .how { grid-template-columns: 1fr 1.15fr; } }
-.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.steps li { position: relative; border-radius: var(--radius-16); padding: 18px 20px 18px 64px; background: var(--window-background); border: 1px solid var(--sep); cursor: pointer; transition: box-shadow var(--d-base) var(--e-std), transform var(--d-base) var(--e-std), border-color var(--d-base); }
-.steps li::before { content: attr(data-n); position: absolute; left: 18px; top: 18px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--fill-secondary); color: var(--label-vibrant); transition: background var(--d-base), color var(--d-base); }
-.steps li.on { box-shadow: var(--shadow-glass); border-color: transparent; transform: translateX(6px); }
-.steps li.on::before { background: var(--accent-blue); color: var(--on-prominent); }
-.steps b { display: block; color: var(--label-primary); font-size: 17px; }
-.steps span { font-size: 15px; opacity: .85; }
-.steps li .prog { position: absolute; left: 20px; right: 20px; bottom: 0; height: 3px; border-radius: 3px; background: transparent; overflow: hidden; }
-.steps li .prog::after { content: ""; display: block; height: 100%; width: 0; background: var(--accent-blue); }
-.steps li.on .prog::after { animation: fill var(--dur, 3600ms) linear forwards; }
-@keyframes fill { to { width: 100%; } }
-.canvas { background: #ffffff; border-radius: var(--radius-16); box-shadow: var(--shadow-window); border: 1px solid var(--sep); overflow: hidden; position: relative; }
-.canvas svg { width: 100%; height: auto; }
-.canvas .g { stroke: #1b1e4b; fill: none; stroke-width: 2; }
-.canvas .tx { font: 700 13px var(--font); fill: #1b1e4b; }
-.draw { stroke-dasharray: var(--len, 500); stroke-dashoffset: var(--len, 500); }
-[data-step="0"] .a-scale, [data-step="1"] .a-scale, [data-step="2"] .a-scale, [data-step="3"] .a-scale { opacity: 1; }
-.a-scale .draw { animation: dash 1.2s var(--e-out) forwards; }
-@keyframes dash { to { stroke-dashoffset: 0; } }
-.a-area, .a-count, .a-sum { opacity: 0; transition: opacity var(--d-slow) var(--e-std); }
-.a-area .fill { fill: #0a84ff; fill-opacity: 0; transition: fill-opacity var(--d-slow) .9s; }
-[data-step="1"] .a-area, [data-step="2"] .a-area, [data-step="3"] .a-area { opacity: 1; }
-[data-step="1"] .a-area .draw { animation: dash 1.1s var(--e-out) forwards; }
-[data-step="1"] .a-area .fill, [data-step="2"] .a-area .fill, [data-step="3"] .a-area .fill { fill-opacity: .22; }
-[data-step="2"] .a-area .draw, [data-step="3"] .a-area .draw { stroke-dashoffset: 0; }
-[data-step="2"] .a-count, [data-step="3"] .a-count { opacity: 1; }
-.a-count circle { fill: #ff9f0a; stroke: #fff; stroke-width: 2; transform-box: fill-box; transform-origin: center; transform: scale(0); }
-[data-step="2"] .a-count circle { animation: pop var(--d-slow) var(--e-out) forwards; animation-delay: calc(var(--i) * 130ms); }
-[data-step="3"] .a-count circle { transform: scale(1); }
-@keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.35); } 100% { transform: scale(1); } }
-.sum { position: absolute; right: 14px; top: 14px; width: 210px; border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow-glass); opacity: 0; transform: translateX(16px); transition: opacity var(--d-slow) var(--e-out), transform var(--d-slow) var(--e-out); background: #f6f6f8f2; -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); color: #000000d9; font-size: 12.5px; }
-.sum h4 { margin: 0 0 6px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #00000080; }
-.sum div { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed #0000001a; font-variant-numeric: tabular-nums; }
-.sum div:last-child { border: 0; }
-.sum i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; margin-right: 7px; }
-[data-step="3"] .sum { opacity: 1; transform: none; }
-.cap-badge { position: absolute; left: 14px; top: 14px; height: 28px; padding: 0 12px; border-radius: var(--capsule); display: inline-flex; align-items: center; font-size: 12.5px; font-weight: 650; background: #ecececa1; color: #000000d9; box-shadow: var(--shadow-glass); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+/* unduh */
+.dl { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 36px); margin-top: 40px; }
+.dl .card h3 { display: flex; align-items: center; gap: 10px; }
+.meta { font-size: .9rem; color: var(--muted); }
+.note { font-size: .88rem; background: var(--warn-bg); color: var(--warn-text); border-radius: var(--r-ctl); padding: 10px 14px; margin: 0; }
+.req { margin-top: 24px; font-size: .92rem; color: var(--muted); }
 
-/* kartu */
-.grid { display: grid; gap: 16px; }
-@media (min-width: 700px) { .g3 { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 1000px) { .g3 { grid-template-columns: repeat(3, 1fr); } }
-.card { border-radius: var(--radius-20); padding: 26px; background: var(--window-background); border: 1px solid var(--sep); transition: transform var(--d-base) var(--e-std), box-shadow var(--d-base) var(--e-std); }
-.card:hover { transform: translateY(-4px); box-shadow: var(--shadow-glass); }
-.ico { width: 44px; height: 44px; border-radius: 12px; background: var(--tinted-fill); color: var(--accent-blue); display: grid; place-items: center; transition: transform var(--d-base) var(--e-out); }
-.card:hover .ico { transform: scale(1.08) rotate(-4deg); }
-.ico svg { width: 24px; height: 24px; }
-.card h3 { margin: 16px 0 6px; font-size: 1.12rem; color: var(--label-primary); }
-.card p { margin: 0; font-size: 15px; opacity: .85; }
+/* tanya jawab */
+.faq { max-width: 820px; margin-top: 36px; border-top: 1px solid #cfccc4; }
+.faq details { border-bottom: 1px solid #cfccc4; padding: 20px 0; }
+.faq summary { cursor: pointer; font-weight: 600; font-size: 1.1rem; list-style: none; display: flex; justify-content: space-between; gap: 20px; color: var(--ink); }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-size: 1.5rem; line-height: 1; color: var(--accent); font-weight: 400; }
+.faq details[open] summary::after { content: "\2212"; }
+.faq p { margin: 14px 0 0; color: #34322d; max-width: 62ch; }
 
-/* .pkp */
-.pkp { display: grid; gap: 36px; align-items: center; }
-@media (min-width: 960px) { .pkp { grid-template-columns: 1fr 1fr; } }
-.fly { position: relative; height: 300px; border-radius: var(--radius-20); background: var(--window-background); border: 1px solid var(--sep); overflow: hidden; box-shadow: var(--shadow-glass); }
-.fly .file { position: absolute; width: 132px; padding: 14px; border-radius: 14px; font-weight: 700; font-size: 14px; display: flex; flex-direction: column; gap: 6px; box-shadow: var(--shadow-glass); background: var(--material-regular); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); color: var(--label-primary); }
-.fly .file small { font-weight: 500; font-size: 12px; color: var(--label-secondary); }
-.fly .file svg { width: 30px; height: 30px; }
-.fa { left: 8%; top: 18%; animation: fa 6s var(--e-std) infinite; }
-.fb { left: 8%; bottom: 14%; animation: fb 6s var(--e-std) infinite; }
-.fc { left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.6); opacity: 0; width: 170px; animation: fc 6s var(--e-std) infinite; background: var(--accent-blue) !important; color: var(--on-prominent) !important; }
-.fc small { color: #ffffffd0 !important; }
-@keyframes fa { 0%, 20% { transform: none; opacity: 1; } 42%, 90% { transform: translate(125%, 60%) scale(.45); opacity: 0; } 100% { transform: none; opacity: 1; } }
-@keyframes fb { 0%, 20% { transform: none; opacity: 1; } 42%, 90% { transform: translate(125%, -60%) scale(.45); opacity: 0; } 100% { transform: none; opacity: 1; } }
-@keyframes fc { 0%, 34% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 46% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); } 52%, 88% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 96%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(.9); } }
-.menu-card { display: grid; gap: 24px; align-items: center; margin-top: 36px; }
-@media (min-width: 960px) { .menu-card { grid-template-columns: 340px 1fr; } }
-.menu-img img { width: 100%; height: auto; }
-.menu-img { border-radius: var(--radius-16); overflow: hidden; box-shadow: var(--shadow-window); border: 1px solid var(--sep); max-width: 360px; }
+footer { padding: 48px 0 56px; border-top: 1px solid var(--line); font-size: .9rem; color: var(--muted); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; }
+footer a { color: var(--text); text-underline-offset: 3px; }
+footer .sp { margin-left: auto; }
 
-/* angka */
-.stats { display: grid; gap: 14px; grid-template-columns: repeat(2, 1fr); }
-@media (min-width: 800px) { .stats { grid-template-columns: repeat(4, 1fr); } }
-.stat { border-radius: var(--radius-16); padding: 22px; background: var(--window-background); border: 1px solid var(--sep); }
-.stat b { display: block; font-size: 2.2rem; letter-spacing: -.03em; color: var(--accent-blue); font-variant-numeric: tabular-nums; }
-.stat span { font-size: 14px; opacity: .85; }
-
-/* pasang */
-.inst { display: grid; gap: 28px; align-items: center; }
-@media (min-width: 960px) { .inst { grid-template-columns: 1fr 1fr; } }
-ol.s2 { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; counter-reset: s; }
-ol.s2 li { counter-increment: s; border-radius: var(--radius-16); padding: 18px 20px 18px 64px; position: relative; background: var(--window-background); border: 1px solid var(--sep); }
-ol.s2 li::before { content: counter(s); position: absolute; left: 18px; top: 18px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--accent-blue); color: var(--on-prominent); }
-ol.s2 b.t { display: block; color: var(--label-primary); }
-ol.s2 span { font-size: 15px; opacity: .88; }
-
-details { background: var(--window-background); border: 1px solid var(--sep); border-radius: var(--radius-16); padding: 0 20px; margin-bottom: 10px; transition: box-shadow var(--d-base); }
-details[open] { box-shadow: var(--shadow-glass); }
-summary { cursor: pointer; font-weight: 650; padding: 16px 0; min-height: 52px; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--label-primary); }
-summary::-webkit-details-marker { display: none; }
-summary::after { content: ""; width: 20px; height: 20px; flex: none; background: currentColor; opacity: .55; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 4v12M4 10h12' stroke='black' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 4v12M4 10h12' stroke='black' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") center / contain no-repeat; transition: transform var(--d-base) var(--e-std); }
-details[open] summary::after { transform: rotate(45deg); }
-details p { margin: 0 0 16px; font-size: 15px; opacity: .88; }
-.final { text-align: center; }
-footer { border-top: 1px solid var(--sep); padding: 30px 0 44px; font-size: 14px; color: var(--label-secondary); }
-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; }
-
-/* reveal */
-.js .rv { opacity: 0; transform: translateY(24px); transition: opacity var(--d-slow) var(--e-out), transform var(--d-slow) var(--e-out); transition-delay: var(--rd, 0ms); }
+/* gerak */
+.js .rv { opacity: 0; transform: translateY(18px); transition: opacity .6s cubic-bezier(.2,.7,.2,1), transform .6s cubic-bezier(.2,.7,.2,1); }
 .js .rv.in { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
-  html { scroll-behavior: auto; }
-  .js .rv { opacity: 1; transform: none; }
-  .pin { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .js .rv { opacity: 1; transform: none; transition: none; } }
+
+@media (max-width: 880px) {
+  .top nav { display: none; }
+  .top .btn { margin-left: auto; }
+  .grid, .grid.flip, .pair, .dl { grid-template-columns: 1fr; }
+  .grid.flip .copy { order: 0; }
+  .copy { position: static; }
+  .rab { grid-template-columns: 1fr; }
+  .stage::before { inset: 14% calc(50% - 50vw) 0 calc(50% - 50vw); clip-path: polygon(0 0, 100% 8vw, 100% 100%, 0 100%); }
+  .band.dark { clip-path: polygon(0 8vw, 100% 0, 100% 100%, 0 100%); padding-top: calc(clamp(72px, 9vw, 120px) + 8vw); }
 }
 </style>
 </head>
 <body>
-<a class="skip" href="#unduh">Lompat ke unduhan</a>
+<a class="skip" href="#isi">Lompat ke isi</a>
 
-<header class="nav">
-  <div class="bar glass">
-    <a class="brand" href="#atas"><img src="logo.svg" alt="" width="30" height="30">PDFKill</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="logo.svg" alt="" width="30" height="30">PDFKill</a>
     <nav aria-label="Utama">
-      <a class="hide-m" href="#mode">Mode</a>
-      <a class="hide-m" href="#kerja">Cara kerja</a>
-      <a class="hide-m" href="#pkp">Proyek .pkp</a>
-      <a class="hide-m" href="#faq">Tanya jawab</a>
-      <button class="theme" id="theme" type="button" aria-label="Ganti tema terang atau gelap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
-      <a class="cta-s" href="#unduh">Unduh</a>
+      <a href="#takeoff">Takeoff</a>
+      <a href="#progres">Progres</a>
+      <a href="#markup">Markup</a>
+      <a href="#dokumen">Dokumen</a>
+      <a href="#privasi">Privasi</a>
+      <a href="#tanya">Tanya jawab</a>
     </nav>
+    <a class="btn btn-primary" href="#unduh">Unduh</a>
   </div>
 </header>
 
-<main id="atas">
-<section class="hero" style="padding-bottom:0">
+<main id="isi">
+<section class="hero">
   <div class="wrap">
-    <span class="pill rv"><i></i>Untuk Windows &middot; Gratis &middot; Offline</span>
-    <h1 class="rv" style="--rd:60ms">Baca PDF. Edit. <span>Hitung gambar kerja.</span></h1>
-    <p class="lead rv" style="--rd:120ms">PDFKill adalah aplikasi PDF yang ringan dengan mode Engineering: atur skala, ukur panjang dan luas, hitung elemen, lalu keluarkan rekap ke Excel. Semua berjalan di komputer Anda.</p>
-    <div class="ctas rv" style="--rd:180ms">
-      <a id="dl" class="btn def" href="https://github.com/roob360/pdfkill-releases/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16"/></svg>Unduh untuk Windows</a>
-      <a class="btn bor" href="#kerja">Lihat cara kerjanya</a>
+    <h1>Hitung volume langsung dari PDF gambar kerja.</h1>
+    <p class="lede">Atur skala sekali, klik sudut ruangan, dan luasnya langsung muncul. Rekapnya keluar ke Excel sebagai bahan RAB. Tidak perlu internet, tidak perlu akun.</p>
+    <div class="cta">
+      <a class="btn btn-primary store-btn" id="store" href="#unduh" aria-disabled="true"><span class="store-label">Microsoft Store</span><span class="soon">Segera hadir</span></a>
+      <a class="btn btn-ghost" href="#unduh">Atau pasang dari GitHub</a>
     </div>
-    <p id="meta" class="meta rv" style="--rd:220ms">Memuat versi terbaru&hellip;</p>
-
-    <div class="stage rv" style="--rd:260ms">
-      <div class="win" id="heroWin">
-        <div class="tb"><i></i><i></i><i></i><b>Denah-Lantai-1 &middot; Engineering</b></div>
-        <div class="shot" id="heroShot">
-          <img class="only-l" src="img/engineering-light.webp" width="1800" height="1125" alt="Mode Engineering PDFKill: denah dengan pengukuran dinding, luas lantai, dan hitungan kolom, serta panel rekap item di kanan">
-          <img class="only-d" src="img/engineering-dark.webp" width="1800" height="1125" alt="" aria-hidden="true">
-          <div class="pin" style="left:57.4%;top:44.2%;--c:#ff453a;--dl:900ms"><span class="dot"></span><span class="tag glass">Dinding <b>74,67 m</b></span></div>
-          <div class="pin" style="left:23.5%;top:61.6%;--c:#0a84ff;--dl:1500ms"><span class="dot"></span><span class="tag glass">Lantai <b>45,79 m&#178;</b></span></div>
-          <div class="pin" style="left:57.4%;top:76%;--c:#ff9f0a;--dl:2100ms"><span class="dot"></span><span class="tag glass">Kolom K1 <b>12 ea</b></span></div>
-        </div>
-      </div>
-    </div>
+    <p class="fine">Gratis, untuk Windows 10 dan 11. Dari Store: tanpa peringatan Windows, pembaruan jalan sendiri.</p>
+  </div>
+  <div class="wrap stage">
+    <div class="shot" id="heroShot"><img src="img2/takeoff.webp" width="1440" height="900" alt="Layar Takeoff PDFKill: bentuk luas berwarna merah muda dengan label 67,95 m², satu garis dengan label 11,29 m, dan panel Takeoff di kanan berisi item Luas 1, Hitung 1, dan Garis 1."></div>
+    <p class="cap">Layar Takeoff. Halaman di tangkapan layar situs ini adalah PDF uji berisi bentuk contoh, bukan gambar proyek.</p>
   </div>
 </section>
 
-<section id="mode" aria-labelledby="h-mode">
-  <div class="wrap">
-    <div class="head rv"><div class="kick">Tiga mode</div><h2 id="h-mode">Satu aplikasi, sesuai pekerjaan Anda</h2><p>Pindah mode dari tombol logo di kiri atas atau dengan pintasan. Setiap dokumen mengingat modenya sendiri.</p></div>
-    <div style="text-align:center" class="rv"><div class="seg" role="tablist" aria-label="Mode">
-      <button role="tab" aria-selected="false" data-m="baca" id="t-baca" aria-controls="p-mode">Baca</button>
-      <button role="tab" aria-selected="false" data-m="edit" id="t-edit" aria-controls="p-mode">Edit</button>
-      <button role="tab" aria-selected="true" data-m="engineering" id="t-engineering" aria-controls="p-mode">Engineering</button>
-    </div></div>
-    <div class="modes rv" id="p-mode" role="tabpanel">
-      <div class="mode-copy">
-        <div class="txt" data-m="baca"><h3>Baca</h3><p>Gulir mulus atau per halaman, zoom, thumbnail, tab dokumen, pencarian teks, bandingkan dua PDF, dan baca nyaring.</p><div class="chips"><span class="chip">Tab dokumen</span><span class="chip">Cari teks</span><span class="chip">Bandingkan</span><span class="chip">Baca nyaring</span></div><p style="margin-top:16px"><kbd>Ctrl</kbd> + <kbd>1</kbd></p></div>
-        <div class="txt" data-m="edit"><h3>Edit</h3><p>Gabung, ekstrak, putar, hapus, dan susun ulang halaman. Anotasi, formulir, tanda tangan, redaksi, kata sandi, dan kompres.</p><div class="chips"><span class="chip">Gabung dan pisah</span><span class="chip">Anotasi</span><span class="chip">Tanda tangan</span><span class="chip">Redaksi</span></div><p style="margin-top:16px"><kbd>Ctrl</kbd> + <kbd>2</kbd></p></div>
-        <div class="txt on" data-m="engineering"><h3>Engineering</h3><p>Takeoff gambar kerja: skala, ukur, hitung, rekap, RAB, dan ekspor. Cari simbol otomatis, deteksi grid, koordinat UTM, dan peta progres.</p><div class="chips"><span class="chip">Skala dan ukur</span><span class="chip">Cari simbol</span><span class="chip">OCR offline</span><span class="chip">RAB dan Excel</span></div><p style="margin-top:16px"><kbd>Ctrl</kbd> + <kbd>3</kbd></p></div>
-      </div>
-      <div class="mode-shots">
-        <div class="win layer" data-m="baca"><div class="tb"><i></i><i></i><i></i><b>Baca</b></div><img class="only-l" loading="lazy" src="img/baca-light.webp" width="1800" height="1125" alt="Mode Baca PDFKill dengan thumbnail halaman dan tampilan gambar kerja"><img class="only-d" loading="lazy" src="img/baca-dark.webp" width="1800" height="1125" alt="" aria-hidden="true"></div>
-        <div class="win layer" data-m="edit"><div class="tb"><i></i><i></i><i></i><b>Edit</b></div><img class="only-l" loading="lazy" src="img/edit-light.webp" width="1800" height="1125" alt="Mode Edit PDFKill dengan ribbon Halaman: simpan, gabung, ekstrak, putar, dan susun"><img class="only-d" loading="lazy" src="img/edit-dark.webp" width="1800" height="1125" alt="" aria-hidden="true"></div>
-        <div class="win layer on" data-m="engineering"><div class="tb"><i></i><i></i><i></i><b>Engineering</b></div><img class="only-l" loading="lazy" src="img/engineering-light.webp" width="1800" height="1125" alt="Mode Engineering PDFKill dengan ribbon Ukur dan panel Takeoff"><img class="only-d" loading="lazy" src="img/engineering-dark.webp" width="1800" height="1125" alt="" aria-hidden="true"></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="kerja" class="band" aria-labelledby="h-kerja">
-  <div class="wrap">
-    <div class="head rv"><div class="kick">Cara kerja</div><h2 id="h-kerja">Dari PDF ke rekap dalam tiga gerakan</h2><p>Skala, ukur, hitung. Hasilnya langsung masuk ke tabel rekap yang bisa Anda periksa dan ekspor.</p></div>
-    <div class="how rv">
-      <ol class="steps" id="steps">
-        <li data-n="1" class="on"><b>Atur skala</b><span>Tandai satu jarak yang diketahui, atau biarkan PDFKill membaca skala dari title block dan grid.</span><div class="prog"></div></li>
-        <li data-n="2"><b>Ukur luas dan panjang</b><span>Klik titik sudut ruangan. Luas muncul seketika dan bisa di-snap ke garis gambar.</span><div class="prog"></div></li>
-        <li data-n="3"><b>Hitung elemen</b><span>Tandai satu kolom, lalu cari yang serupa otomatis. Terima atau buang hasilnya.</span><div class="prog"></div></li>
-        <li data-n="4"><b>Rekap dan ekspor</b><span>Semua item tersusun di panel Takeoff. Ekspor ke CSV, Excel, atau laporan cetak.</span><div class="prog"></div></li>
+<section class="band dark" id="takeoff">
+  <div class="wrap grid">
+    <div class="copy rv">
+      <h2>Skala dulu, sisanya tinggal klik.</h2>
+      <p>Takeoff bekerja di gambar yang sedang kamu lihat. Tidak ada tabel terpisah yang harus diisi ulang dari catatan.</p>
+      <ol class="steps">
+        <li><span class="n">1</span><div><b>Skala</b><p>Tandai satu jarak yang kamu tahu, misalnya as A ke as B sejauh 6.000 mm. Kalau skala sudah tercetak di gambar, coba <code>Deteksi skala</code>, lalu <code>Verifikasi skala</code> untuk memeriksanya.</p></div></li>
+        <li><span class="n">2</span><div><b>Ukur</b><p><code>Garis</code> untuk panjang dinding, <code>Luas</code> untuk lantai, <code>Hitung</code> untuk kolom K1. <code>Deduct</code> mengurangi bukaan dari luas, dan angkanya tampil di gambar dengan dua desimal.</p></div></li>
+        <li><span class="n">3</span><div><b>Rekap</b><p>Semua item masuk panel Takeoff. Dari menu Laporan, <code>Estimating</code> menambahkan PPN dan pembulatan rupiah, lalu <code>Ekspor Excel</code>.</p></div></li>
       </ol>
-      <div class="canvas" id="canvas" data-step="0" role="img" aria-label="Animasi: skala diatur, luas ruangan diukur, kolom dihitung, lalu rekap muncul">
-        <span class="cap-badge" id="badge">Skala 1 : 100</span>
-        <svg viewBox="0 0 600 420" aria-hidden="true">
-          <g class="g" opacity=".9">
-            <rect x="60" y="60" width="480" height="280"/>
-            <path d="M60 200h160M380 200h160M220 60v140M380 200v140M220 200v60" />
-          </g>
-          <g fill="#1b1e4b"><rect x="54" y="54" width="12" height="12"/><rect x="214" y="54" width="12" height="12"/><rect x="374" y="54" width="12" height="12"/><rect x="534" y="54" width="12" height="12"/><rect x="54" y="194" width="12" height="12"/><rect x="214" y="194" width="12" height="12"/><rect x="374" y="194" width="12" height="12"/><rect x="534" y="194" width="12" height="12"/><rect x="54" y="334" width="12" height="12"/><rect x="214" y="334" width="12" height="12"/><rect x="374" y="334" width="12" height="12"/><rect x="534" y="334" width="12" height="12"/></g>
-          <g class="tx" text-anchor="middle" opacity=".7"><text x="140" y="140">R. TIDUR 1</text><text x="300" y="140">R. TIDUR 2</text><text x="460" y="140">DAPUR</text><text x="140" y="290">R. KELUARGA</text><text x="300" y="290">KM / WC</text><text x="460" y="290">R. MAKAN</text></g>
-          <g class="a-scale">
-            <path class="draw g" style="--len:480;stroke:#e0482f;stroke-width:3" d="M60 378h480"/>
-            <path class="g" style="stroke:#e0482f;stroke-width:3" d="M60 368v20M540 368v20"/>
-            <text class="tx" x="300" y="402" text-anchor="middle" style="fill:#e0482f">24.000 mm</text>
-          </g>
-          <g class="a-area">
-            <polygon class="fill" points="68,208 212,208 212,332 68,332"/>
-            <polygon class="draw g" style="--len:540;stroke:#0a84ff;stroke-width:3" points="68,208 212,208 212,332 68,332 68,208"/>
-            <text class="tx" id="areaVal" x="140" y="276" text-anchor="middle" style="fill:#0a84ff;font-size:15px">0,00 m²</text>
-          </g>
-          <g class="a-count">
-            <circle style="--i:0" cx="60" cy="60" r="8"/><circle style="--i:1" cx="220" cy="60" r="8"/><circle style="--i:2" cx="380" cy="60" r="8"/><circle style="--i:3" cx="540" cy="60" r="8"/>
-            <circle style="--i:4" cx="60" cy="200" r="8"/><circle style="--i:5" cx="220" cy="200" r="8"/><circle style="--i:6" cx="380" cy="200" r="8"/><circle style="--i:7" cx="540" cy="200" r="8"/>
-            <circle style="--i:8" cx="60" cy="340" r="8"/><circle style="--i:9" cx="220" cy="340" r="8"/><circle style="--i:10" cx="380" cy="340" r="8"/><circle style="--i:11" cx="540" cy="340" r="8"/>
-          </g>
-        </svg>
-        <div class="sum" aria-hidden="true"><h4>Rekap item</h4><div><span><i style="background:#0a84ff"></i>Lantai</span><b>45,79 m&#178;</b></div><div><span><i style="background:#ff9f0a"></i>Kolom K1</span><b>12 ea</b></div><div><span><i style="background:#ff453a"></i>Dinding</span><b>74,67 m</b></div></div>
-      </div>
     </div>
-  </div>
-</section>
-
-<section id="fitur" aria-labelledby="h-fitur">
-  <div class="wrap">
-    <div class="head rv"><div class="kick">Fitur</div><h2 id="h-fitur">Dibuat untuk estimator dan pelaksana</h2><p>Bekerja dari PDF gambar kerja, termasuk hasil pindai yang miring.</p></div>
-    <div class="grid g3">
-      <article class="card rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17 17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg></div><h3>Skala dan ukur</h3><p>Kalibrasi skala, ukur panjang, luas, dan hitung. Snap ke garis gambar, Ortho dan Polar untuk sudut tepat.</p></article>
-      <article class="card rv" style="--rd:60ms"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div><h3>Cari simbol otomatis</h3><p>Beri contoh satu elemen. PDFKill mencari yang serupa, lalu Anda terima atau buang hasilnya.</p></article>
-      <article class="card rv" style="--rd:120ms"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 12h8M8 9h8M8 15h5"/></svg></div><h3>Pindaian dan OCR</h3><p>Luruskan halaman miring, koreksi perspektif, dan kenali teks serta tag seperti K1 atau KT1-1 tanpa internet.</p></article>
-      <article class="card rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div><h3>Grid dan koordinat</h3><p>Deteksi as grid, koordinat lokal atau UTM, dan ekspor titik ke CSV.</p></article>
-      <article class="card rv" style="--rd:60ms"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg></div><h3>Peta progres</h3><p>Tandai elemen yang selesai dengan tanggal, lalu ekspor rekap dan PDF progres.</p></article>
-      <article class="card rv" style="--rd:120ms"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div><h3>RAB dan ekspor</h3><p>Harga satuan, rekap per item, ekspor CSV dan Excel, serta laporan siap cetak.</p></article>
-    </div>
-    <div class="stats" style="margin-top:28px">
-      <div class="stat rv"><b data-count="3">0</b><span>mode kerja dalam satu aplikasi</span></div>
-      <div class="stat rv" style="--rd:60ms"><b data-count="1">0</b><span>berkas .pkp berisi PDF dan data</span></div>
-      <div class="stat rv" style="--rd:120ms"><b>ID + EN</b><span>OCR offline Indonesia dan Inggris</span></div>
-      <div class="stat rv" style="--rd:180ms"><b data-count="0">0</b><span>dokumen diunggah ke server</span></div>
-    </div>
-  </div>
-</section>
-
-<section id="pkp" class="band" aria-labelledby="h-pkp">
-  <div class="wrap">
-    <div class="pkp">
-      <div class="rv">
-        <div class="kick">Proyek .pkp</div>
-        <h2 id="h-pkp" style="font-size:clamp(1.8rem,4.4vw,2.8rem);line-height:1.12;letter-spacing:-.025em;margin:0 0 14px;color:var(--label-primary)">Satu berkas. Klik ganda, langsung terbuka.</h2>
-        <p style="font-size:1.1rem;opacity:.88;margin:0 0 14px">Proyek Engineering tersimpan sebagai berkas <b>.pkp</b> yang memuat PDF dan seluruh data takeoff: item, ukuran, skala, dan progres. Kirim satu berkas ke rekan, tanpa lampiran terpisah.</p>
-        <p style="font-size:1rem;opacity:.85;margin:0">Ctrl+S menyimpan proyek dan tidak menimpa PDF asli.</p>
-      </div>
-      <div class="fly rv" role="img" aria-label="Animasi: berkas PDF dan data takeoff digabung menjadi satu berkas .pkp">
-        <div class="file fa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>Denah.pdf<small>Gambar kerja</small></div>
-        <div class="file fb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Data takeoff<small>Ukuran, skala, item</small></div>
-        <div class="file fc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Denah.pkp<small>Klik ganda untuk membuka</small></div>
-      </div>
-    </div>
-    <div class="menu-card">
-      <div class="menu-img rv"><img class="only-l" loading="lazy" src="img/menu-light.webp" width="680" height="800" alt="Menu utama PDFKill: pilihan mode Baca, Edit, Engineering, lalu Buka, Simpan, dan Pengaturan"><img class="only-d" loading="lazy" src="img/menu-dark.webp" width="680" height="800" alt="" aria-hidden="true"></div>
-      <div class="rv" style="--rd:80ms"><h3 style="font-size:1.6rem;letter-spacing:-.02em;margin:0 0 10px;color:var(--label-primary)">Mode ada di tombol logo</h3><p style="opacity:.88;margin:0 0 12px">Mode aktif ditandai dengan garis aksen. Pintasan <kbd>Ctrl</kbd> + <kbd>1</kbd>, <kbd>2</kbd>, <kbd>3</kbd> berpindah seketika, dan setiap dokumen mengingat modenya sendiri.</p><p style="opacity:.88;margin:0">Jendela terbuka maksimal agar gambar kerja langsung tampil lega.</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="privasi" aria-labelledby="h-priv">
-  <div class="wrap">
-    <div class="head rv"><div class="kick">Privasi</div><h2 id="h-priv">Gambar proyek Anda tidak keluar dari komputer</h2><p>Pembacaan, pengeditan, OCR, dan pencarian simbol berjalan lokal. Satu-satunya akses jaringan adalah pemeriksaan versi baru ke GitHub, dan aplikasi bertanya dulu sebelum memasang pembaruan.</p></div>
-    <div class="grid g3">
-      <div class="card rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><h3>Tanpa unggah</h3><p>Tidak ada akun, tidak ada server dokumen.</p></div>
-      <div class="card rv" style="--rd:60ms"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></div><h3>Pemulihan otomatis</h3><p>Hasil edit yang belum tersimpan bisa dipulihkan setelah aplikasi tertutup mendadak.</p></div>
-      <div class="card rv" style="--rd:120ms"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><h3>Ringan</h3><p>Gulir virtual dan riwayat urungkan dibatasi agar memori tetap aman.</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="unduh" class="band" aria-labelledby="h-unduh">
-  <div class="wrap inst">
     <div class="rv">
-      <div class="kick">Mulai</div>
-      <h2 id="h-unduh" style="font-size:clamp(1.8rem,4.4vw,2.8rem);line-height:1.12;letter-spacing:-.025em;margin:0 0 12px;color:var(--label-primary)">Pasang dalam tiga langkah</h2>
-      <p style="font-size:1.1rem;opacity:.88;margin:0 0 22px">Untuk Windows 10 dan 11, 64 bit.</p>
-      <a id="dl2" class="btn def" href="https://github.com/roob360/pdfkill-releases/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16"/></svg>Unduh installer</a>
-      <p id="meta2" class="meta"></p>
+      <div class="shot"><img src="img2/ribbon.webp" width="1220" height="106" loading="lazy" alt="Ribbon Takeoff: Garis, Luas, Hitung, Ruas, Lingkaran, Busur, Deduct, Segitiga, Ruangan, Dimensi, Jari-jari, Diameter, Sudut, Pustaka, Komponen, Daftar ukuran, Galian, Kemiringan."></div>
+      <p class="cap">Alat ukur di tab Takeoff. Ruangan, galian, dan kemiringan ikut tersedia.</p>
+      <div class="rab">
+        <div class="shot"><img src="img2/rab.webp" width="460" height="304" loading="lazy" alt="Dialog Estimating (RAB) dengan isian harga satuan, PPN dalam persen, pembulatan ke atas dalam rupiah, dan tombol Ekspor Excel."></div>
+        <p>Dialog Estimating menghitung total dari item Takeoff, menambahkan PPN, lalu membulatkan ke atas ke kelipatan rupiah yang kamu isi. Hasilnya diekspor ke Excel.</p>
+      </div>
     </div>
-    <ol class="s2 rv" style="--rd:80ms">
-      <li><b class="t">Unduh installer</b><span>Berkas bernama PDFKill_versi_x64-setup.exe.</span></li>
-      <li><b class="t">Jalankan dan lewati peringatan</b><span>Installer belum bertanda tangan kode. Jika muncul "Windows protected your PC", pilih <b>More info</b>, lalu <b>Run anyway</b>.</span></li>
-      <li><b class="t">Buka PDF atau berkas .pkp</b><span>Klik ganda berkas <b>.pkp</b> untuk membuka proyek takeoff langsung dengan PDF-nya.</span></li>
-    </ol>
+    </div>
   </div>
 </section>
 
-<section id="faq" aria-labelledby="h-faq">
-  <div class="wrap" style="max-width:820px">
-    <div class="head rv"><div class="kick">Tanya jawab</div><h2 id="h-faq">Pertanyaan umum</h2></div>
+<section class="band" id="progres">
+  <div class="wrap grid flip">
     <div class="rv">
-    <details><summary>Apakah PDFKill gratis?</summary><p>Ya. PDFKill berlisensi Apache-2.0. Daftar lisensi pustaka pihak ketiga ada di dalam aplikasi: menu utama, lalu Tentang PDFKill.</p></details>
-    <details><summary>Apakah PDF saya diubah saat takeoff?</summary><p>Tidak. Di mode Engineering, Ctrl+S menyimpan proyek sebagai berkas .pkp yang memuat salinan PDF dan data pengukuran. PDF asli tidak ditimpa.</p></details>
-    <details><summary>Bisakah memakai gambar hasil pindai atau foto?</summary><p>Bisa. PDFKill dapat meluruskan halaman miring, mengoreksi perspektif, mengenali teks dengan OCR offline, dan mengubah garis pindaian menjadi bentuk yang bisa di-snap. Hasil otomatis selalu ditampilkan untuk Anda periksa.</p></details>
-    <details><summary>Bagaimana pembaruan bekerja?</summary><p>Saat dibuka, PDFKill memeriksa versi baru dan bertanya sebelum memasangnya. Bisa dimatikan di Pengaturan.</p></details>
-    <details><summary>Apakah ada versi macOS atau Linux?</summary><p>Saat ini baru Windows.</p></details>
-    <details><summary>Di mana kode sumbernya?</summary><p>Repo ini hanya berisi berkas rilis. Kode sumber tidak dipublikasikan.</p></details>
+      <div class="shot"><img src="img2/progres.webp" width="1440" height="900" loading="lazy" alt="Layar Progres: elemen D-02 terpilih, 50 persen selesai, Pasang bata dicentang pada 12-11-2026 dan Plester belum. Daftar elemen D-01 100 persen, D-02 50 persen, Titik 3 0 persen."></div>
+    </div>
+    <div class="copy rv">
+      <h2>Progres ditandai di gambar, bukan di tabel lain.</h2>
+      <p>Pilih elemen, centang tahap yang selesai, dan isi tanggalnya. Contoh di gambar: D-02 pasang bata selesai 12-11-2026, plester belum, jadi elemen itu tercatat 50 persen. Labelnya muncul langsung di gambar, lengkap dengan tanggal.</p>
+      <p>Rekap per elemen bisa diekspor ke Excel atau ke PDF progres, siap dilampirkan untuk laporan mingguan atau pengajuan termin.</p>
     </div>
   </div>
 </section>
 
-<section class="band final" aria-labelledby="h-fin">
+<section class="band" id="markup" style="padding-top:0">
+  <div class="wrap grid">
+    <div class="copy rv">
+      <h2>Revisi dan catatan di atas gambar yang sama.</h2>
+      <p>Awan revisi, stempel DISETUJUI, cap periksa, pena, panah, kotak, oval, dan catatan teks. Tiap coretan tercatat di daftar Markup di sisi kanan beserta nomor halamannya.</p>
+      <p>Untuk gambar yang direvisi, menu Beranda punya <code>Bandingkan revisi</code> dan <code>Ganti lembar revisi</code>.</p>
+    </div>
+    <div class="rv">
+      <div class="shot"><img src="img2/markup.webp" width="1440" height="900" loading="lazy" alt="Layar Markup dengan awan revisi merah, stempel DISETUJUI hijau, panah, kotak, oval, dan komentar 'Cek ulang ukuran kolom'; daftar markup di panel kanan."></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="dokumen" style="padding-top:0">
   <div class="wrap">
-    <h2 id="h-fin" class="rv" style="font-size:clamp(1.8rem,4.4vw,2.7rem);letter-spacing:-.025em;margin:0 0 12px;color:var(--label-primary)">Siap menghitung gambar kerja Anda?</h2>
-    <p class="rv" style="opacity:.88;margin:0 0 24px">Unduh PDFKill dan buka PDF pertama Anda.</p>
-    <div class="ctas rv"><a id="dl3" class="btn def" href="https://github.com/roob360/pdfkill-releases/releases/latest">Unduh untuk Windows</a></div>
+    <h2 class="rv" style="max-width:20ch">Halaman, teks, dan hasil pindaian.</h2>
+    <div class="pair">
+      <article class="card rv">
+        <h3>Atur halaman</h3>
+        <p>Hapus, ekstrak, duplikat, susun ulang, putar, gabung, dan pangkas halaman. Semua dikerjakan di memori dan baru ditulis saat kamu menyimpan. PDF asli hanya ditimpa kalau kamu memilih sendiri <i>Timpa berkas asli</i>.</p>
+        <div class="shot"><img src="img2/halaman.webp" width="460" height="318" loading="lazy" alt="Dialog Kelola halaman dengan tab Hapus, Ekstrak, Duplikat, Susun ulang, Putar, Gabung, dan Pangkas."></div>
+      </article>
+      <article class="card rv">
+        <h3>OCR untuk PDF hasil pindai</h3>
+        <p>Teks pada halaman hasil pindai dikenali dalam bahasa Indonesia dan Inggris, di komputermu sendiri tanpa internet. Hasilnya disimpan sebagai lapisan teks, sehingga halaman bisa dicari.</p>
+        <div class="shot"><img src="img2/ocr.webp" width="400" height="270" loading="lazy" alt="Dialog OCR: kenali teks pada halaman hasil pindai, Indonesia dan Inggris, offline; opsi simpan sebagai lapisan teks."></div>
+      </article>
+    </div>
+    <div class="grid" style="margin-top:56px; align-items:center">
+      <div class="copy rv" style="position:static">
+        <h3 style="font-size:1.5rem; margin:0 0 12px; letter-spacing:-.02em; color:var(--ink)">Satu berkas proyek: <code>.pkp</code></h3>
+        <p>Takeoff, skala, progres, dan markup disimpan dalam satu berkas <code>.pkp</code> yang bisa dibuka lagi kapan saja dan dipakai bergantian dengan PDFKill versi lama.</p>
+      </div>
+      <div class="copy rv" style="position:static">
+        <p>Kalau aplikasi tertutup sebelum sempat menyimpan, pekerjaanmu bisa dipulihkan saat dibuka lagi. Menyimpan proyek tidak mengubah PDF aslinya.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band dark" id="privasi">
+  <div class="wrap priv rv">
+    <h2>Gambar proyekmu tidak keluar dari komputer.</h2>
+    <p>Membaca, mengukur, dan OCR berjalan di komputermu. Tidak ada akun dan tidak ada unggahan.</p>
+    <p>Versi Microsoft Store tidak membuat koneksi jaringan sama sekali. Installer dari GitHub memeriksa versi baru ke repo rilis publik tanpa membawa data apa pun, dan pemeriksaan itu bisa dimatikan di pengaturan.</p>
+    <p><a href="privasi.html">Baca kebijakan privasi lengkap</a></p>
+  </div>
+</section>
+
+<section class="band" id="unduh">
+  <div class="wrap">
+    <h2 class="rv">Pasang PDFKill.</h2>
+    <div class="dl">
+      <article class="card rv">
+        <h3>Microsoft Store</h3>
+        <p>Pilihan utama. Paket ditandatangani Microsoft, jadi tidak ada peringatan Windows, dan pembaruan datang lewat Store.</p>
+        <a class="btn btn-primary store-btn" id="store2" href="#unduh" aria-disabled="true"><span class="store-label">Microsoft Store</span><span class="soon">Segera hadir</span></a>
+      </article>
+      <article class="card rv">
+        <h3>Installer dari GitHub</h3>
+        <p class="meta" id="meta">Memuat versi terbaru.</p>
+        <a class="btn btn-ghost" id="dl" href="https://github.com/roob360/pdfkill-releases/releases/latest">Unduh installer .exe</a>
+        <p class="note">Installer belum bertanda tangan digital. Kalau Windows menampilkan "Windows protected your PC", pilih <b>More info</b>, lalu <b>Run anyway</b>. Kalau komputermu memblokir installer, pakai versi Store.</p>
+      </article>
+    </div>
+    <p class="req">Butuh Windows 10 versi 1809 atau lebih baru, 64 bit.</p>
+  </div>
+</section>
+
+<section class="band" id="tanya" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="rv">Tanya jawab</h2>
+    <div class="faq rv">
+      <details><summary>Apakah PDFKill gratis?</summary><p>Ya. Tanpa iklan, tanpa akun, tanpa langganan.</p></details>
+      <details><summary>Apakah PDF asli ikut berubah?</summary><p>Tidak. Alat di dialog, seperti ekstrak dan gabung, selalu menulis berkas baru. Operasi di panel Halaman baru ditulis saat Simpan, dan PDF asli hanya ditimpa lewat pilihan <i>Timpa berkas asli</i> yang kamu pilih sendiri. Itu tidak pernah terjadi untuk PDF bersandi atau saat ada takeoff, progres, dan markup di dokumen.</p></details>
+      <details><summary>Bisa dipakai tanpa internet?</summary><p>Bisa. Semua fitur, termasuk OCR, berjalan di komputer. Internet hanya dipakai installer GitHub untuk memeriksa versi baru.</p></details>
+      <details><summary>Pilih Store atau GitHub?</summary><p>Pilih Store kalau bisa: tanpa peringatan Windows dan pembaruannya otomatis. Pakai installer GitHub kalau komputer kantormu memblokir Microsoft Store.</p></details>
+      <details><summary>Seberapa akurat hasil takeoff?</summary><p>Angkanya setepat skala dan titik yang kamu klik. Sebelum memakai hasilnya untuk RAB, cocokkan dengan satu dimensi yang kamu tahu pasti, misalnya jarak antar-as, lewat <code>Verifikasi skala</code>.</p></details>
+      <details><summary>Ada yang tidak jalan. Lapor ke mana?</summary><p>Lewat <a href="https://github.com/roob360/pdfkill-releases/issues">halaman Issues</a>. Sebutkan versi PDFKill dan langkah yang kamu lakukan.</p></details>
+    </div>
   </div>
 </section>
 </main>
 
-<footer><div class="wrap"><span>&copy; PDFKill &middot; Apache-2.0</span><span><a href="https://github.com/roob360/pdfkill-releases/releases">Semua rilis</a></span></div></footer>
+<footer>
+  <div class="wrap">
+    <span>PDFKill</span>
+    <a href="https://github.com/roob360/pdfkill-releases/releases">Rilis</a>
+    <a href="privasi.html">Kebijakan privasi</a>
+    <a href="https://github.com/roob360/pdfkill-releases/issues">Lapor masalah</a>
+    <span class="sp">Gambar contoh di situs ini adalah PDF uji, bukan gambar proyek nyata.</span>
+  </div>
+</footer>
 
 <script>
 (() => {
-  const root = document.documentElement;
-  root.classList.add('js');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  try { const t = localStorage.getItem('pk-theme'); if (t) root.dataset.theme = t; } catch (e) {}
-  document.getElementById('theme').addEventListener('click', () => {
-    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-    const next = dark ? 'light' : 'dark';
-    root.dataset.theme = next;
-    try { localStorage.setItem('pk-theme', next); } catch (e) {}
-  });
+  document.documentElement.classList.add('js');
 
-  /* tampil saat masuk layar */
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15, rootMargin: '0px 0px -6% 0px' });
-  document.querySelectorAll('.rv').forEach((el) => io.observe(el));
-  const shot = document.getElementById('heroShot');
-  const io2 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { shot.classList.add('in'); io2.disconnect(); } }), { threshold: .3 });
-  io2.observe(shot);
-
-  /* jendela hero: miring lalu rata saat digulir */
-  const win = document.getElementById('heroWin');
-  if (!reduce) {
-    let ticking = false;
-    const upd = () => {
-      const r = win.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, 1 - r.top / (innerHeight * .75)));
-      win.style.transform = `rotateX(${(1 - p) * 9}deg) scale(${.94 + p * .06})`;
-      ticking = false;
-    };
-    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
-    upd();
+  /* Tautan Microsoft Store. Ubah STORE_LIVE jadi true setelah halaman Store tayang. */
+  const STORE_URL = 'https://apps.microsoft.com/detail/9NPT9L93R4K7';
+  const STORE_LIVE = true;
+  if (STORE_LIVE) {
+    document.querySelectorAll('.store-btn').forEach((a) => {
+      a.href = STORE_URL;
+      a.removeAttribute('aria-disabled');
+      a.classList.remove('btn-ghost');
+      a.classList.add('btn-primary');
+      a.querySelector('.soon')?.remove();
+      a.querySelector('.store-label').textContent = 'Dapatkan di Microsoft Store';
+    });
   }
 
-  /* segmen mode */
-  const tabs = [...document.querySelectorAll('.seg [role=tab]')];
-  const setMode = (m) => {
-    tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.m === m)));
-    document.querySelectorAll('.mode-shots .layer').forEach((l) => l.classList.toggle('on', l.dataset.m === m));
-    document.querySelectorAll('.mode-copy .txt').forEach((l) => l.classList.toggle('on', l.dataset.m === m));
-  };
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => setMode(t.dataset.m));
-    t.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
-      n.focus(); setMode(n.dataset.m);
-    });
-  });
+  /* muncul saat masuk layar */
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: .12, rootMargin: '0px 0px -5% 0px' });
+  document.querySelectorAll('.rv').forEach((el) => io.observe(el));
 
-  /* motion graphic cara kerja */
-  const canvas = document.getElementById('canvas');
-  const steps = [...document.querySelectorAll('#steps li')];
-  const badge = document.getElementById('badge');
-  const area = document.getElementById('areaVal');
-  const badges = ['Skala 1 : 100', 'Ukur luas', 'Hitung: 12 kolom K1', 'Rekap item'];
-  const DUR = 3600;
-  let cur = -1, timer = null, running = false;
-  const countTo = (el, to, ms, fmt) => {
-    if (reduce) { el.textContent = fmt(to); return; }
-    const t0 = performance.now();
-    const f = (t) => { const k = Math.min(1, (t - t0) / ms); el.textContent = fmt(to * (1 - Math.pow(1 - k, 3))); if (k < 1 && cur === 1) requestAnimationFrame(f); };
-    requestAnimationFrame(f);
-  };
-  const go = (n) => {
-    cur = n;
-    steps.forEach((s, i) => { s.classList.toggle('on', i === n); s.style.setProperty('--dur', DUR + 'ms'); });
-    canvas.dataset.step = String(n);
-    badge.textContent = badges[n];
-    if (n === 1) countTo(area, 45.79, 1300, (v) => v.toFixed(2).replace('.', ',') + ' m²');
-    if (n === 0) area.textContent = '0,00 m²';
-  };
-  const loop = () => { go((cur + 1) % steps.length); };
-  const startLoop = () => { if (running) return; running = true; go(0); if (!reduce) timer = setInterval(loop, DUR); else go(3); };
-  const stopLoop = () => { running = false; clearInterval(timer); };
-  new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? startLoop() : stopLoop())), { threshold: .35 }).observe(canvas);
-  steps.forEach((s, i) => s.addEventListener('click', () => { stopLoop(); go(i); if (!reduce) { running = true; timer = setInterval(loop, DUR * 1.6); } }));
-
-  /* angka naik */
-  const cio = new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting) return;
-    const el = e.target, to = +el.dataset.count;
-    cio.unobserve(el);
-    if (reduce || to === 0) { el.textContent = to; return; }
-    const t0 = performance.now(), ms = 1400;
-    const f = (t) => { const k = Math.min(1, (t - t0) / ms); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); };
-    requestAnimationFrame(f);
-  }), { threshold: .6 });
-  document.querySelectorAll('[data-count]').forEach((el) => cio.observe(el));
-
-  /* versi terbaru dari GitHub */
-  const links = ['dl', 'dl2', 'dl3'].map((id) => document.getElementById(id));
-  const metas = [document.getElementById('meta'), document.getElementById('meta2')];
-  const say = (t) => metas.forEach((m) => { m.textContent = t; });
+  /* versi terbaru installer dari GitHub */
+  const meta = document.getElementById('meta');
+  const dl = document.getElementById('dl');
   fetch('https://api.github.com/repos/roob360/pdfkill-releases/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((rel) => {
       const exe = (rel.assets || []).find((a) => /\.exe$/i.test(a.name));
-      if (exe) links.forEach((a) => { a.href = exe.browser_download_url; });
-      const mb = exe ? ' · ' + (exe.size / 1048576).toFixed(1) + ' MB' : '';
+      if (exe) dl.href = exe.browser_download_url;
+      const mb = exe ? ', ' + (exe.size / 1048576).toFixed(1) + ' MB' : '';
       const d = rel.published_at ? new Date(rel.published_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-      say('Versi ' + String(rel.tag_name).replace(/^v/, '') + (d ? ' · ' + d : '') + mb + ' · Windows 10 dan 11');
+      meta.textContent = 'Versi ' + String(rel.tag_name).replace(/^v/, '') + (d ? ', ' + d : '') + mb + '.';
     })
-    .catch(() => say('Windows 10 dan 11 · lihat halaman Rilis untuk versi terbaru'));
+    .catch(() => { meta.textContent = 'Lihat halaman Rilis untuk versi terbaru.'; });
 })();
 </script>
 </body>
